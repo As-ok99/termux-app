@@ -17,12 +17,12 @@ trap cleanup EXIT
 git clone --filter=blob:none https://github.com/termux/termux-packages.git "$PACKAGES_DIR"
 git -C "$PACKAGES_DIR" checkout --detach "$PACKAGES_REVISION"
 
-python3 - "$PACKAGES_DIR/scripts/properties.sh" <<'PY'
+python3 - "$PACKAGES_DIR/scripts/properties.sh" "$PACKAGES_DIR/x11-packages/foot/build.sh" <<'PY'
 from pathlib import Path
 import sys
 
 properties = Path(sys.argv[1])
-text = properties.read_text()
+properties_text = properties.read_text()
 replacements = {
     'TERMUX_APP__PACKAGE_NAME="com.termux"':
         'TERMUX_APP__PACKAGE_NAME="com.termux.test"',
@@ -31,11 +31,20 @@ replacements = {
 }
 
 for old, new in replacements.items():
-    if text.count(old) != 1:
+    if properties_text.count(old) != 1:
         raise SystemExit(f"Expected exactly one occurrence of {old!r} in {properties}")
-    text = text.replace(old, new)
+    properties_text = properties_text.replace(old, new)
 
-properties.write_text(text)
+properties.write_text(properties_text)
+
+foot_build = Path(sys.argv[2])
+foot_text = foot_build.read_text()
+# Codeberg regenerated this archive after the pinned package revision was created.
+old_checksum = "TERMUX_PKG_SHA256=b93b196a3fbab86678c54be627557bdc7b1fc8042d99b14c4a74b149f60bcd52"
+new_checksum = "TERMUX_PKG_SHA256=18044ce49099b01ca1db3c6b1b23300fdaa23848577835a72ec9481f9713b4fe"
+if foot_text.count(old_checksum) != 1:
+    raise SystemExit(f"Expected exactly one pinned foot checksum in {foot_build}")
+foot_build.write_text(foot_text.replace(old_checksum, new_checksum))
 PY
 
 if [[ -z "${ANDROID_NDK_HOME:-}" || ! -d "$ANDROID_NDK_HOME" ]]; then
