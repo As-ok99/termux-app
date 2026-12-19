@@ -21,7 +21,7 @@ jobs:
           distribution: temurin
           java-version: "11"
 
-      - name: Build custom bootstrap
+      - name: Preflight NDK and build custom bootstrap
         timeout-minutes: 60
         run: ./scripts/build-custom-bootstrap.sh
 

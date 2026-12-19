@@ -2,6 +2,7 @@
 set -euo pipefail
 
 readonly PACKAGES_REVISION="5a6d1c1eb868795dce83a6c269387b9f82d21805"
+readonly NDK_REVISION="27.2.12479018"
 readonly SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 readonly APP_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
 readonly WORK_DIR="$(mktemp -d)"
@@ -40,7 +41,52 @@ PY
 
 (
   cd "$PACKAGES_DIR"
-  ./scripts/run-docker.sh ./scripts/build-bootstraps.sh --architectures aarch64
+  ./scripts/run-docker.sh bash -c '
+    set -euo pipefail
+
+    ndk_dir=""
+    for candidate in "${NDK:-}" "${ANDROID_NDK_HOME:-}" "${ANDROID_NDK_ROOT:-}" \
+      "${HOME:-/home/builder}/lib/android-ndk-r27c" \
+      /opt/android-ndk-r27c /opt/android-ndk \
+      /usr/local/lib/android/sdk/ndk/27.2.12479018 \
+      /usr/local/lib/android/sdk/ndk/* \
+      /opt/android-sdk/ndk/27.2.12479018 \
+      /opt/android-sdk/ndk/*; do
+      if [[ -d "$candidate" ]]; then
+        ndk_dir="$(cd -- "$candidate" && pwd -P)"
+        break
+      fi
+    done
+
+    if [[ -z "$ndk_dir" ]]; then
+      echo "ERROR: Android NDK r27c not found in the package-builder container." >&2
+      echo "Checked NDK/ANDROID_NDK_HOME/ANDROID_NDK_ROOT and standard SDK locations." >&2
+      exit 1
+    fi
+
+    if [[ ! -r "$ndk_dir/source.properties" ]]; then
+      echo "ERROR: NDK directory has no readable source.properties: $ndk_dir" >&2
+      exit 1
+    fi
+    ndk_revision="$(sed -n "s/^Pkg.Revision = //p" "$ndk_dir/source.properties" | head -n 1)"
+    if [[ "$ndk_revision" != "${NDK_REVISION}" ]]; then
+      echo "ERROR: Expected Android NDK r27c ($NDK_REVISION), found ${ndk_revision:-unknown} at $ndk_dir" >&2
+      exit 1
+    fi
+
+    arm64_clang="$ndk_dir/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android21-clang"
+    if [[ ! -x "$arm64_clang" ]]; then
+      echo "ERROR: NDK r27c is missing the arm64-v8a compiler: $arm64_clang" >&2
+      exit 1
+    fi
+
+    export NDK="$ndk_dir"
+    export ANDROID_NDK_HOME="$ndk_dir"
+    export ANDROID_NDK_ROOT="$ndk_dir"
+    printf "Android NDK directory: %s\nAndroid NDK revision: %s\n" "$NDK" "$ndk_revision"
+
+    exec ./scripts/build-bootstraps.sh --architectures aarch64
+  '
 )
 
 if [[ ! -s "$BOOTSTRAP_PATH" ]]; then
