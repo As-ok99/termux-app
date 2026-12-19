@@ -38,6 +38,13 @@ for old, new in replacements.items():
 properties.write_text(text)
 PY
 
+if [[ -z "${ANDROID_NDK_HOME:-}" || ! -d "$ANDROID_NDK_HOME" ]]; then
+  printf 'ERROR: ANDROID_NDK_HOME must point to an installed Android NDK.\n' >&2
+  exit 1
+fi
+
+cp -a -- "$ANDROID_NDK_HOME" "$PACKAGES_DIR/android-ndk-r27c"
+
 (
   cd "$PACKAGES_DIR"
   ./scripts/run-docker.sh bash -c '
@@ -47,6 +54,7 @@ PY
     ndk_dir=""
     for candidate in "${NDK:-}" "${ANDROID_NDK_HOME:-}" "${ANDROID_NDK_ROOT:-}" \
       "${HOME:-/home/builder}/lib/android-ndk-r27c" \
+      /home/builder/termux-packages/android-ndk-r27c \
       /opt/android-ndk-r27c /opt/android-ndk \
       /usr/local/lib/android/sdk/ndk/27.2.12479018 \
       /usr/local/lib/android/sdk/ndk/* \

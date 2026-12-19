@@ -21,6 +21,17 @@ jobs:
           distribution: temurin
           java-version: "11"
 
+      - name: Install Android NDK r27c
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "ndk;27.2.12479018"
+
+      - name: Set Android NDK path
+        run: |
+          ndk_dir="$ANDROID_HOME/ndk/27.2.12479018"
+          test -d "$ndk_dir"
+          echo "ANDROID_NDK_HOME=$ndk_dir" >> "$GITHUB_ENV"
+
       - name: Preflight NDK and build custom bootstrap
         timeout-minutes: 60
         run: bash scripts/build-custom-bootstrap.sh
