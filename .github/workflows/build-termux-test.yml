@@ -23,7 +23,7 @@ jobs:
 
       - name: Preflight NDK and build custom bootstrap
         timeout-minutes: 60
-        run: ./scripts/build-custom-bootstrap.sh
+        run: bash scripts/build-custom-bootstrap.sh
 
       - name: Build Termux Test APK
         env:
