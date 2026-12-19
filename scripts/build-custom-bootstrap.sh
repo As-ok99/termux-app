@@ -60,10 +60,30 @@ cp -a -- "$ANDROID_NDK_HOME" "$PACKAGES_DIR/android-ndk-r27c"
     set -euo pipefail
     expected_revision=27.2.12479018
 
+    echo "Package-builder OS information:"
+    if command -v lsb_release >/dev/null 2>&1; then
+      lsb_release -a
+    elif [[ -r /etc/os-release ]]; then
+      cat /etc/os-release
+    fi
+
+    echo "Available Python executables:"
+    command -v python3 || true
+    python3 --version 2>&1 || true
+    command -v python3.12 || true
+
     if [[ ! -x /usr/bin/python3.12 ]]; then
+      sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        software-properties-common
+      sudo add-apt-repository -y ppa:deadsnakes/ppa
       sudo apt-get update
       sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-        python3.12
+        python3.12 python3.12-venv python3.12-dev
+    fi
+
+    if [[ ! -x /usr/bin/python3.12 ]]; then
+      echo "ERROR: python3.12 is still unavailable after package installation." >&2
+      exit 1
     fi
     /usr/bin/python3.12 --version
 
