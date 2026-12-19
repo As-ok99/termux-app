@@ -10,6 +10,7 @@ readonly BOOTSTRAP_PATH="$PACKAGES_DIR/bootstrap-aarch64.zip"
 
 cleanup() {
   rm -rf -- "$WORK_DIR"
+  docker rm -f termux-package-builder >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
 
@@ -39,7 +40,7 @@ PY
 
 (
   cd "$PACKAGES_DIR"
-  ./scripts/run-docker.sh ./scripts/build-bootstraps.sh --architectures aarch64 -f
+  ./scripts/run-docker.sh ./scripts/build-bootstraps.sh --architectures aarch64
 )
 
 if [[ ! -s "$BOOTSTRAP_PATH" ]]; then
