@@ -60,6 +60,13 @@ cp -a -- "$ANDROID_NDK_HOME" "$PACKAGES_DIR/android-ndk-r27c"
     set -euo pipefail
     expected_revision=27.2.12479018
 
+    if [[ ! -x /usr/bin/python3.12 ]]; then
+      sudo apt-get update
+      sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        python3.12
+    fi
+    /usr/bin/python3.12 --version
+
     ndk_dir=""
     for candidate in "${NDK:-}" "${ANDROID_NDK_HOME:-}" "${ANDROID_NDK_ROOT:-}" \
       "${HOME:-/home/builder}/lib/android-ndk-r27c" \
