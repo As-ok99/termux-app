@@ -2,7 +2,6 @@
 set -euo pipefail
 
 readonly PACKAGES_REVISION="5a6d1c1eb868795dce83a6c269387b9f82d21805"
-readonly NDK_REVISION="27.2.12479018"
 readonly SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 readonly APP_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
 readonly WORK_DIR="$(mktemp -d)"
@@ -43,6 +42,7 @@ PY
   cd "$PACKAGES_DIR"
   ./scripts/run-docker.sh bash -c '
     set -euo pipefail
+    expected_revision=27.2.12479018
 
     ndk_dir=""
     for candidate in "${NDK:-}" "${ANDROID_NDK_HOME:-}" "${ANDROID_NDK_ROOT:-}" \
@@ -69,8 +69,8 @@ PY
       exit 1
     fi
     ndk_revision="$(sed -n "s/^Pkg.Revision = //p" "$ndk_dir/source.properties" | head -n 1)"
-    if [[ "$ndk_revision" != "${NDK_REVISION}" ]]; then
-      echo "ERROR: Expected Android NDK r27c ($NDK_REVISION), found ${ndk_revision:-unknown} at $ndk_dir" >&2
+    if [[ "$ndk_revision" != "$expected_revision" ]]; then
+      echo "ERROR: Expected Android NDK r27c ($expected_revision), found ${ndk_revision:-unknown} at $ndk_dir" >&2
       exit 1
     fi
 
