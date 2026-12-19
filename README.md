@@ -1,5 +1,18 @@
 # Termux application
 
+## Termux Test fork
+
+This branch builds a separate, unofficial `Termux Test` app (`com.termux.test`) from
+upstream `v0.119.0-beta.3` (version code `1022`). Its data and package prefix are
+separate from the normal Termux app. The APK is built for `arm64-v8a` and Android 7+,
+including Android 10 devices.
+
+The bootstrap must be compiled for `/data/data/com.termux.test/files/usr`; the
+standard Termux bootstrap is deliberately not accepted. Run the `Build Termux Test`
+workflow from the Actions tab to build and download the debug APK artifact. Builds use
+GitHub Actions and the public Termux package sources; this fork is not an official
+Termux release, and its debug APK is signed with the upstream test key.
+
 [![Build status](https://github.com/termux/termux-app/workflows/Build/badge.svg)](https://github.com/termux/termux-app/actions)
 [![Testing status](https://github.com/termux/termux-app/workflows/Unit%20tests/badge.svg)](https://github.com/termux/termux-app/actions)
 [![Join the chat at https://gitter.im/termux/termux](https://badges.gitter.im/termux/termux.svg)](https://gitter.im/termux/termux)

@@ -1,0 +1,42 @@
+name: Build Termux Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "11"
+
+      - name: Build custom bootstrap
+        run: ./scripts/build-custom-bootstrap.sh
+
+      - name: Build Termux Test APK
+        env:
+          TERMUX_CUSTOM_BOOTSTRAP: "1"
+          TERMUX_PACKAGE_VARIANT: apt-android-7
+          TERMUX_APK_VERSION_TAG: termux-test-0.119.0-beta.3-arm64
+        run: ./gradlew assembleDebug
+
+      - name: Verify APK outputs
+        run: |
+          test -s app/build/outputs/apk/debug/termux-app_termux-test-0.119.0-beta.3-arm64_universal.apk
+          test -s app/build/outputs/apk/debug/termux-app_termux-test-0.119.0-beta.3-arm64_arm64-v8a.apk
+          sha256sum app/build/outputs/apk/debug/termux-app_termux-test-0.119.0-beta.3-arm64_universal.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: termux-test-0.119.0-beta.3-arm64
+          path: app/build/outputs/apk/debug/termux-app_termux-test-0.119.0-beta.3-arm64_universal.apk
